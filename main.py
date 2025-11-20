@@ -1,17 +1,21 @@
 import pygame
 import json
 from camera import camera, MAXZOOM
+from constants import *
+import caulculateOrbitPos as cop
+from drawPlanets import drawPlanets
+from constants import G
 
 pygame.init()
 
 with open("planetaryStates.json", 'r') as f:
     json_string = f.read()
     f.close()
-python_dict = json.loads(json_string)
+planetaryInfo = json.loads(json_string)
 
-# Print the resulting dictionary and its type
-print(python_dict)
-print(type(python_dict))
+# Print the resulting dictionary and its typeccc
+print(planetaryInfo)
+print(type(planetaryInfo))
 
 
 # Set up the display
@@ -29,10 +33,17 @@ RED = (255, 0, 0)
 BLUE = (0, 0, 255)
 WHITE = (255, 255, 255)
 
+clock = pygame.time.Clock()
+input_delay_counter = 0
+ticks_between_inputs = 15
+time_scale = 1
+time = 0
 # Game loop
 running = True
 #psuedo_screen = pygame.surface((screen_width,screen_height))
 while running:
+    input_delay_counter += 1
+    clock.tick(60)  # Limit to 60 FPS
     for event in pygame.event.get():
         if event.type == pygame.QUIT:
             running = False
@@ -47,26 +58,37 @@ while running:
                 if Main_Cam.zoom > 1: 
                     Main_Cam.zoom=Main_Cam.zoom*(1/1.1)
                 # Implement your scroll down logic here
-    # Clear the screen
-    screen.fill(WHITE)
+    keys=pygame.key.get_pressed()
+    if keys[pygame.K_RIGHT]:
+        if input_delay_counter>=ticks_between_inputs:
+            input_delay_counter=0
+            time_scale = time_scale*5
 
-    # Draw All Planets
-    # Define the rectangle for the ellipse
-    # (x, y, width, height)
-    ellipse_rect = (100, 150, 200, 100) 
-    eve_rect = (0, 0, python_dict["eve"]["radius"],python_dict["eve"]["radius"]) 
-    #eve_rect = (0, 0, 10000, 10000) 
-    eve_rect = Main_Cam.scaleRect(eve_rect)
-    # Draw a filled ellipse
-    pygame.draw.ellipse(screen, RED, eve_rect)
-    ellipse_rect = Main_Cam.scaleRect(ellipse_rect)
-    # Draw a filled ellipse
-    pygame.draw.ellipse(screen, RED, ellipse_rect)
+    if keys[pygame.K_LEFT]:
+        if input_delay_counter>=ticks_between_inputs and time_scale>1:
+            input_delay_counter=0
+            time_scale = time_scale*0.2
+    screen.fill((255,255,255))
+
+    drawPlanets(Main_Cam,planetaryInfo,time)
+
+    focus = "eve"
+    if focus == "kerbol": focus_pos = (0,0)
+    else:
+        focus_pos = cop.get_orbit_pos(planetaryInfo[focus]["apoapsis"],
+                                planetaryInfo[focus]["eccentricity"],
+                                sun_gravitational_parameter,time)
+    Main_Cam.camPos = focus_pos
+    print(focus_pos)
+
     test = 6.02e4
     # Draw an ellipse with a border (thickness)
     # The last argument (5) specifies the line thickness
     ellipse_rect_bordered = (400, 200, 150, 250)
-    pygame.draw.ellipse(screen, BLUE, ellipse_rect_bordered, 5)
+    #pygame.draw.ellipse(screen, BLUE, ellipse_rect_bordered, 5)
+
 
     # Update the display
-    pygame.display.flip()
+    pygame.display.flip()   
+    time += (1*time_scale)
+    print(time, time_scale)

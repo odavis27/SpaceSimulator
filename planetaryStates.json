@@ -1,16 +1,29 @@
 {
+    "kerbol": {
+        "mass": 1.7565459e28,
+        "radius": 261600000,
+        "SOI": 9646663,
+        "apoapsis": 0,
+        "periapsis": 0,
+        "eccentricity": 0.6,
+        "orbiting": "The galactic core"
+    },
     "moho": {
         "mass": 2.5263314e21,
         "radius": 250000,
         "SOI": 9646663,
         "apoapsis": 6315764980.5,
-        "periapsis": 4210510627.5
+        "periapsis": 4210510627.5,
+        "eccentricity": 0.6,
+        "orbiting": "Kerbol"
     },
     "eve": {
         "mass": 1.2243980e23,
         "radius": 700000,
         "SOI": 85109365,
         "apoapsis": 9931011387.2,
-        "periapsis": 9734357700.8
+        "periapsis": 97343577.8,
+        "eccentricity": 0.2,
+        "orbiting": "Kerbol"
     }
 }
